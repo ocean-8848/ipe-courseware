@@ -1,1 +1,4 @@
 .DS_Store
+
+# Video player and rendered video assets stay local; do not publish them.
+video/
