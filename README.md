@@ -4,6 +4,7 @@
 
 - 在线版：https://claude.ai/artifact/42ngqQAHFTqdLNhHdThZLe
 - 本地查看：直接用浏览器打开 `ipe-course.html`
+- 课程对标矩阵：`docs/curriculum-map.md`；内容与时效政策：`docs/content-policy.md`
 
 ## 内容结构
 
@@ -27,6 +28,7 @@
 - **训练层**：常见误区、示范分析与课后练习、中英对照术语（可用抽认卡复习）、自测、必读文献
 
 页面功能：右上角“幻灯片”由各节要点、图表和常见误区自动生成；`/` 或 `⌘K` 全文检索；学习进度、自测掌握度和主题偏好存在浏览器本地。
+进度可用右上角“导出进度/导入进度”在设备间迁移。导出的 JSON 仅包含学习状态，不包含正文或个人身份信息。
 
 ## 目录
 
@@ -35,7 +37,9 @@ src/
   00-head.html     页面头部与全部样式
   ch00.html …      每讲一个文件（ch17、ch18 为补充专题，ch19 为学习工具箱）
   99-tail.html     搜索、抽认卡、幻灯片等脚本
-build.sh           按顺序拼接 src/ 生成 ipe-course.html
+  course-manifest.txt  发布顺序清单
+  build.sh           按 manifest 拼接 src/ 生成 ipe-course.html
+  scripts/check_course.sh  检查章节、锚点和时效字段
 ipe-course.html    构建产物，即发布的页面
 ```
 
@@ -45,12 +49,15 @@ ipe-course.html    构建产物，即发布的页面
 
 ```sh
 sh build.sh
+./scripts/check_course.sh
+./scripts/check_course.sh --check-freshness
+./scripts/check_course.sh --check-links
 ```
 
 构建顺序在 `build.sh` 里，补充专题 `ch17.html`、`ch18.html` 排在 `ch15.html` 和 `ch16.html` 之间，学习工具箱 `ch19.html` 排在最后。
 
 ## 时效内容
 
-会过时的内容集中在各讲的“最新动态”（`aside.live`，`h3` 的 `data-asof` 标明核对日期）和第 16 讲的大事记、待跟踪清单。当前核对至 2026-12-09，之后由定时任务每周一更新。
+会过时的内容集中在各讲的“最新动态”（`aside.live`，`h3` 的 `data-asof` 标明核对日期）和第 16 讲的大事记、待跟踪清单。构建会按 45 天默认阈值拒绝过期内容；发布前另运行 `./scripts/check_course.sh --check-links`，更新后的核对日期和事实仍需人工写入 `CHANGELOG.md`。
 
 深讲中引用的研究都写了作者和年份，标了“约”“左右”的数字是研究结论的量级，引用前请查原文。
